@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10131e">
+  <title>月のかたちシミュレーター</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/orbit.svg">
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./vendor/astronomy-2.1.19.min.js"></script>
+  <script defer src="./tonight.js"></script>
+  <script defer src="./model.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./offline.js"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-orbit" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.8"/><ellipse cx="12" cy="12" rx="11" ry="4.1" transform="rotate(-37 12 12)"/><circle cx="19.3" cy="5.5" r="1.4" fill="currentColor"/></symbol>
+    <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6m-5 0v6L4.5 18a1.8 1.8 0 0 0 1.6 2.7h11.8a1.8 1.8 0 0 0 1.6-2.7L14 9V3M8.2 14h7.6"/></symbol>
+    <symbol id="i-night" viewBox="0 0 24 24"><path d="M19.8 15.5A8.2 8.2 0 0 1 9 4.4a8.7 8.7 0 1 0 10.8 11.1Z"/><path d="M17.5 3v4m-2-2h4"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M3 4.7c4-.8 6.4-.2 9 1.4 2.6-1.6 5-2.2 9-1.4v14c-4-.8-6.4-.2-9 1.4-2.6-1.6-5-2.2-9-1.4Zm9 1.4v14"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2.2 2.2m11.6 11.6L20 20M20 4l-2.2 2.2M6.2 17.8 4 20"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M3 7h7m4 0h7M3 17h3m4 0h11"/><circle cx="12" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 .8 7M4 4v6h6"/></symbol>
+    <symbol id="i-zoom" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 10.5v6m0-10v.1"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-6.4 10-6.4S22 12 22 12s-3.5 6.4-10 6.4S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v5m10-5v5M3 11h18"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4Z" fill="currentColor" stroke="none"/></symbol>
+  </svg>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand"><img src="./assets/orbit.svg" width="38" height="38" alt=""><span>月のかたち<span class="brand-tail">シミュレーター</span></span></div>
+      <nav class="modes" aria-label="表示モード">
+        <button id="experiment-tab" aria-pressed="true"><svg class="icon"><use href="#i-flask"/></svg>実験</button>
+        <button id="tonight-tab" aria-pressed="false"><svg class="icon"><use href="#i-night"/></svg>今夜の月</button>
+      </nav>
+      <span class="offline" data-offline-status data-state="pending" role="status">オフライン準備中</span>
+    </div>
+  </header>
+  <main>
+    <div class="page-heading">
+      <div class="subject"><svg class="icon"><use href="#i-book"/></svg>小学6年 理科<span class="subject-slash">/</span>月と太陽</div>
+      <h1 id="page-title">地球から見た月</h1>
+      <div class="intro-row"><p id="page-intro">月の明るいところを、見くらべよう。</p><button id="watch-demo" class="video-link" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>使い方を動画で見る</button></div>
+    </div>
+    <div class="workspace" id="workspace">
+      <section class="observatory panel" id="observatory" aria-label="月の観察">
+        <div class="sky" id="sky">
+          <canvas class="stars" id="stars" aria-hidden="true"></canvas>
+          <div class="phase-label"><span class="phase-dot"></span><span id="phase-title">上弦の半月</span></div>
+          <button id="enlarge" class="icon-button enlarge" aria-label="月を大きく表示" title="月を大きく表示" aria-pressed="false"><svg class="icon"><use href="#i-zoom"/></svg></button>
+          <div class="observation-target">
+            <div class="reticle" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+            <svg viewBox="0 0 200 200" class="lunar-disk" role="img" aria-labelledby="moon-alt">
+              <title id="moon-alt">右半分が明るい月</title>
+              <defs>
+                <clipPath id="disk-clip"><circle cx="100" cy="100" r="99"/></clipPath>
+                <clipPath id="light-clip"><path id="light-path" d="M100 1A99 99 0 0 1 100 199Z"/></clipPath>
+                <radialGradient id="limb" cx="48%" cy="43%" r="59%"><stop offset="62%" stop-color="#151725" stop-opacity="0"/><stop offset="100%" stop-color="#151725" stop-opacity=".36"/></radialGradient>
+              </defs>
+              <g clip-path="url(#disk-clip)">
+                <g id="moon-surface">
+                  <circle cx="100" cy="100" r="99" fill="#292d3a"/>
+                  <image class="shadow-texture" href="./assets/moon.webp" x="1" y="1" width="198" height="198"/>
+                  <g clip-path="url(#light-clip)"><circle cx="100" cy="100" r="99" fill="#d7d5cc"/><image class="lit-texture" href="./assets/moon.webp" x="1" y="1" width="198" height="198"/><circle cx="100" cy="100" r="99" fill="url(#limb)"/></g>
+                </g>
+              </g>
+              <circle id="moon-outline" cx="100" cy="100" r="99" fill="none" stroke="#a5acbb" stroke-width=".65" stroke-opacity=".33"/>
+            </svg>
+          </div>
+          <div class="sun-callout" id="sun-callout"><span class="sun-line" aria-hidden="true"></span><span class="sun-word"><svg class="icon"><use href="#i-sun"/></svg>太陽のある方向</span></div>
+        </div>
+        <div class="observation-caption"><div><span class="caption-label"><svg class="icon"><use href="#i-eye"/></svg>月の見え方</span><strong id="appearance">右半分が明るい</strong><p id="new-explanation" hidden>光が当たっている面は、地球と反対の方を向いているよ。</p></div><div class="readout"><span class="caption-label">明るい部分</span><span id="fraction">50<span>%</span></span></div></div>
+      </section>
+      <section class="panel guide" id="guide" aria-labelledby="guide-question">
+        <div class="guide-top"><span>はじめての観察</span><span id="guide-count">1 / 3</span></div>
+        <div class="guide-body"><h2 id="guide-question">半月を、満月にしてみよう</h2><p id="guide-hint">今は右半分が明るいね。月の位置を変えると、明るいところはどうなるかな？</p>
+          <div id="half-comparison" class="half-comparison" hidden><span><i class="phase-icon first" aria-hidden="true"></i>はじめは右半分</span><span><i class="phase-icon last" aria-hidden="true"></i>今は左半分</span></div>
+        </div>
+        <button class="guide-primary" id="guide-next">満月にしてみる</button>
+        <button class="guide-skip" id="guide-skip">ガイドをとばして自分で動かす</button>
+      </section>
+      <section class="panel controls" id="controls" aria-label="実験の操作" hidden>
+        <h2><svg class="icon heading-icon"><use href="#i-sliders"/></svg><label for="phase-range">月の位置</label><span class="angle" id="angle">90<span>°</span></span></h2>
+        <p class="control-hint" id="range-help">つまみを左右に動かして、月の形を変えてみよう。</p>
+        <div class="range-box">
+          <input id="phase-range" type="range" min="0" max="360" step="1" value="90" aria-describedby="range-help relation">
+          <div class="scale" aria-hidden="true"><span>同じ向き</span><span>直角</span><span>反対向き</span><span>直角</span><span>同じ向き</span></div>
+        </div>
+        <div class="step-buttons"><button id="back"><span aria-hidden="true">−</span>少し戻す</button><button id="forward"><span aria-hidden="true">＋</span>少し進める</button></div>
+        <p id="relation">太陽と月の方向は直角です。</p>
+        <div class="presets"><h3>代表的な月の形</h3><div class="preset-grid">
+          <button data-angle="0" aria-pressed="false"><span class="phase-icon new"></span>新月</button>
+          <button data-angle="90" aria-pressed="true"><span class="phase-icon first"></span>上弦の半月</button>
+          <button data-angle="180" aria-pressed="false"><span class="phase-icon full"></span>満月</button>
+          <button data-angle="270" aria-pressed="false"><span class="phase-icon last"></span>下弦の半月</button>
+        </div></div>
+        <div class="control-foot"><button id="reset" class="reset"><svg class="icon"><use href="#i-reset"/></svg>はじめの配置に戻す</button><button id="restart-guide" class="guide-skip">ガイドをもう一度</button></div>
+      </section>
+      <section id="model-panel" class="panel model-panel" hidden aria-labelledby="model-heading"><div class="model-heading"><h2 id="model-heading"><svg class="icon heading-icon"><use href="#i-orbit"/></svg>上から見た模型</h2><button id="close-model" class="icon-button" aria-label="模型を閉じる">×</button></div><p class="model-instruction">まずは模型の「月」をつかんで、地球のまわりに動かそう。下のボタンでも動かせるよ。</p><div id="model-mount"></div></section>
+      <aside id="tonight-panel" class="panel tonight-panel" hidden><h2><svg class="icon heading-icon"><use href="#i-calendar"/></svg>今夜の観察</h2><p class="date-label" id="date-label"></p><p class="tonight-info">日本時間の夜8時を基準に、月の形を計算しています。月が出ている時刻は、日や場所で変わります。</p></aside>
+    </div>
+    <section id="model-launcher" class="model-launcher panel">
+      <span class="model-emblem"><svg class="icon"><use href="#i-orbit"/></svg></span>
+      <div><h2>上から見た模型</h2><p>太陽・月・地球を動かして、光の当たり方を確かめよう。</p></div>
+      <button id="open-model" aria-expanded="false" aria-controls="model-panel">模型を開く <span aria-hidden="true">＋</span></button>
+    </section>
+    <footer><p><svg class="icon"><use href="#i-info"/></svg>図は向きをそろえています。空で見る月の傾きは、時刻や場所で変わります。</p><small>月面画像：NASA's Scientific Visualization Studio</small></footer>
+    <div class="visually-hidden" id="announcement" role="status" aria-live="polite" aria-atomic="true"></div>
+  </main>
+  <dialog id="demo-dialog" aria-labelledby="demo-title">
+    <div class="demo-heading"><h2 id="demo-title">動画で見る、月の動かし方</h2><form method="dialog"><button class="demo-close" autofocus>閉じる</button></form></div>
+    <video id="demo-video" controls playsinline preload="none" aria-label="字幕つきの操作動画" src="./assets/how-to.mp4"></video>
+    <details class="demo-text"><summary>文字で手順を読む</summary><ol><li>右半分が明るい月を見たら、「満月にしてみる」を押す。</li><li>まん丸になった月を見て、「反対の半月にしてみる」を押す。今度はどちら側が明るいかな？</li><li>「自分で月を動かす」を押し、「月の位置」のつまみを左右に動かす。</li></ol></details>
+  </dialog>
+</body>
+</html>
