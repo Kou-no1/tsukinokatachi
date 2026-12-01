@@ -30,11 +30,21 @@ for (const path of (await collect('')).sort()) {
   files[path] = hash(/\.(?:js|html|css|svg|txt|json|webmanifest)$/i.test(path)
     ? contents.toString('utf8').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n') : contents);
 }
-const entryHtml = await readFile(join(directory, 'index.html'), 'utf8');
-const linkedAssets = [...entryHtml.matchAll(/\b(?:src|href)=["']\.\/([^"'?#]+)["']/g)]
-  .map(match => match[1]);
-for (const path of ['index.html', ...linkedAssets]) {
+for (const path of ['index.html', 'venus.html']) {
   if (!files[path]) throw new Error('Missing required asset: ' + path);
+}
+const localOrigin = 'https://offline.invalid';
+for (const page of Object.keys(files).filter(name => name.endsWith('.html'))) {
+  const html = await readFile(join(directory, page), 'utf8');
+  const pageUrl = new URL(page, localOrigin);
+  const links = html.matchAll(/\s(?:src|href|poster)\s*=\s*(["'])([^"']*)\1/gi);
+  for (const [, , value] of links) {
+    const target = new URL(value, pageUrl);
+    if (target.origin !== localOrigin) continue;
+    let path = decodeURIComponent(target.pathname.slice(1));
+    if (!path || path.endsWith('/')) path += 'index.html';
+    if (!files[path]) throw new Error(page + ' references a missing asset: ' + value);
+  }
 }
 const version = hash(worker.replace(catalogSection, '') + JSON.stringify(files)).slice(0, 20);
 const section = [

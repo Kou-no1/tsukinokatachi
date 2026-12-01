@@ -22,6 +22,8 @@ jobs:
       url: ${{ steps.publish.outputs.page_url }}
     steps:
       - uses: actions/checkout@v6
+      - name: Run tests
+        run: node --test
       - uses: actions/configure-pages@v5
       - name: Prepare offline files
         run: node tools/precache.mjs

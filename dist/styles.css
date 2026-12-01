@@ -201,3 +201,11 @@ body:has(.zoomed){overflow:hidden}
   .page-heading:has(+ .workspace.guiding) .video-link{position:static}
   .guide{padding:12px 15px;gap:6px}
 }
+.venus-entry{background:linear-gradient(110deg,#29252c 0%,var(--panel) 65%)}
+.venus-entry .model-emblem{background:#39312d;border-color:#594c3e;color:#eed29a}
+.venus-entry a{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;margin-left:auto;padding:7px 15px;border:1px solid #74644f;border-radius:8px;background:#37302c;color:#f5deb0;text-decoration:none;font-weight:650;white-space:nowrap}
+.venus-entry a:hover{background:#493e32;border-color:#b29972}
+.venus-entry a:focus-visible{outline:3px solid #edd3a3;outline-offset:4px}
+@media(max-width:430px){
+  .venus-entry a{grid-column:1/-1;width:100%}
+}

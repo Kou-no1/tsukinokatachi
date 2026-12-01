@@ -45,15 +45,6 @@
     return Math.round(fraction * 100) + "%";
   }
 
-  function lunarPath(fraction) {
-    // At every horizontal slice, the terminator is (1 - 2f) of the disk's half-width.
-    const radius = 99;
-    const width = (1 - 2 * fraction) * radius;
-    const outerLimb = "M100 1A99 99 0 0 1 100 199";
-    if (Math.abs(width) < 0.000001) return outerLimb + "Z";
-    return outerLimb + "A" + Math.abs(width) + " 99 0 0 " + (width < 0 ? 1 : 0) + " 100 1Z";
-  }
-
   function renderMoon(angle, fraction, title, isExperiment) {
     const phase = normalized(angle);
     const quarter = asQuarter(phase);
@@ -64,7 +55,7 @@
     const text = percentage(fraction);
     element("moon-surface").style.visibility = isExperiment && quarter === 0 ? "hidden" : "visible";
     const path = element("light-path");
-    path.setAttribute("d", lunarPath(fraction));
+    path.setAttribute("d", window.PhaseDisk.litPath(fraction));
     path.setAttribute("transform", left ? "translate(200 0) scale(-1 1)" : "scale(1)");
     element("phase-title").textContent = title;
     element("appearance").textContent = description;

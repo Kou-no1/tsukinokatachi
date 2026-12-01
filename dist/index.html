@@ -10,6 +10,7 @@
   <script defer src="./vendor/astronomy-2.1.19.min.js"></script>
   <script defer src="./tonight.js"></script>
   <script defer src="./model.js"></script>
+  <script defer src="./phase-disk.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./offline.js"></script>
 </head>
@@ -106,6 +107,14 @@
       <span class="model-emblem"><svg class="icon"><use href="#i-orbit"/></svg></span>
       <div><h2>上から見た模型</h2><p>太陽・月・地球を動かして、光の当たり方を確かめよう。</p></div>
       <button id="open-model" aria-expanded="false" aria-controls="model-panel">模型を開く <span aria-hidden="true">＋</span></button>
+    </section>
+    <section class="model-launcher panel venus-entry" aria-labelledby="venus-entry-heading">
+      <span class="model-emblem" aria-hidden="true"><svg class="icon"><use href="#i-book"/></svg></span>
+      <div>
+        <h2 id="venus-entry-heading">中学3年の発展　金星の満ち欠け</h2>
+        <p>金星が地球に近いときと遠いとき、形と大きさはどう見える？</p>
+      </div>
+      <a href="./venus.html">金星の実験へ <span aria-hidden="true">→</span></a>
     </section>
     <footer><p><svg class="icon"><use href="#i-info"/></svg>図は向きをそろえています。空で見る月の傾きは、時刻や場所で変わります。</p><small>月面画像：NASA's Scientific Visualization Studio</small></footer>
     <div class="visually-hidden" id="announcement" role="status" aria-live="polite" aria-atomic="true"></div>

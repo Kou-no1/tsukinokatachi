@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12151e">
+  <title>金星の満ち欠けシミュレーター｜中学3年 理科</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/orbit.svg">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./venus.css">
+  <script defer src="./phase-disk.js"></script>
+  <script defer src="./venus-geometry.js"></script>
+  <script defer src="./venus-orbit.js"></script>
+  <script defer src="./venus.js"></script>
+  <script defer src="./offline.js"></script>
+</head>
+<body class="venus-page">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="moon-return" href="./"><span aria-hidden="true">←</span> 月の教材へ</a>
+      <span class="offline" data-offline-status data-state="pending" role="status">オフライン準備中</span>
+    </div>
+  </header>
+  <main>
+    <div class="page-heading">
+      <p class="curriculum"><span>発展</span> 中学3年 理科 <b aria-hidden="true">/</b> 地球と宇宙</p>
+      <h1>金星の満ち欠け</h1>
+      <p>地球に近いときと遠いとき、金星の形と大きさはどう変わる？</p>
+    </div>
+    <div class="venus-workspace">
+      <section id="observation" class="panel viewing" aria-labelledby="view-heading">
+        <div class="view-head">
+          <h2 id="view-heading">地球から見た金星</h2>
+          <span class="fixed-power">倍率は一定</span>
+        </div>
+        <div class="eyepiece">
+          <svg class="venus-field" viewBox="0 0 480 218" role="img" aria-labelledby="disk-description">
+            <title id="disk-description">地球から見た金星の形と大きさ</title>
+            <defs>
+              <pattern id="field-grain" width="149" height="109" patternUnits="userSpaceOnUse">
+                <g fill="#c6cadb"><circle cx="12" cy="19" r=".8" opacity=".46"/><circle cx="89" cy="67" r=".55" opacity=".6"/><circle cx="52" cy="92" r="1" opacity=".24"/><circle cx="125" cy="31" r=".65" opacity=".5"/><circle cx="65" cy="37" r=".45" opacity=".9"/></g>
+              </pattern>
+              <radialGradient id="cloud-light" cx=".66" cy=".38" r=".8">
+                <stop offset="0" stop-color="#fff8dd"/><stop offset=".62" stop-color="#f9e9bc"/><stop offset="1" stop-color="#ddbd84"/>
+              </radialGradient>
+            </defs>
+            <rect width="480" height="218" fill="url(#field-grain)"/>
+            <g fill="none" stroke="#89909e" stroke-width="1" opacity=".47">
+              <path d="M167 53V43h10m126 0h10v10m0 113v10h-10m-126 0h-10v-10"/>
+              <path d="M149 109h8m166 0h8M240 23v6m0 161v6"/>
+            </g>
+            <g transform="translate(240 109)">
+              <g id="disk-scale">
+                <g transform="translate(-100 -100)">
+                  <circle cx="100" cy="100" r="99" fill="#171b25"/>
+                  <path id="venus-light" fill="url(#cloud-light)"/>
+                  <circle cx="100" cy="100" r="99" fill="none" stroke="#d2c19f" stroke-opacity=".29" stroke-width=".8"/>
+                </g>
+              </g>
+            </g>
+            <g transform="translate(25 190)" fill="#c6c7cf" font-family="system-ui,sans-serif" font-size="11">
+              <path id="scale-bar" fill="none" stroke="currentColor" stroke-width="1"/>
+              <text y="-8">10″</text>
+            </g>
+          </svg>
+          <div class="view-caption"><strong id="phase-name">細い金星</strong><span id="lit-direction"></span></div>
+        </div>
+        <dl class="measurements">
+          <div><dt>円盤の明るい部分</dt><dd id="lit-value"></dd></div>
+          <div><dt>地球からの距離</dt><dd><span id="distance-value"></span> <small>au</small></dd></div>
+          <div><dt>見かけの直径</dt><dd><span id="diameter-value"></span><small>″</small></dd></div>
+        </dl>
+        <div class="compare">
+          <h3>まず、2つの位置を比べよう</h3>
+          <div class="compare-row" role="group" aria-label="近い位置と遠い位置の比較">
+            <button type="button" data-position="near">地球に近い金星</button>
+            <button type="button" data-position="far">地球から遠い金星</button>
+          </div>
+        </div>
+      </section>
+      <section class="panel map-panel" aria-labelledby="map-heading">
+        <h2 id="map-heading">太陽系を上から見る</h2>
+        <p class="map-help">軌道上をタップするか、金星をつかんで動かそう。</p>
+        <div id="venus-orbit"></div>
+        <div class="slider-head"><label for="venus-range">金星の位置</label><output id="orbit-angle" for="venus-range">345°</output></div>
+        <input id="venus-range" type="range" min="0" max="360" step="1" value="345" aria-describedby="orbit-note">
+        <div class="axis-labels" aria-hidden="true"><span>0°</span><span>90°</span><span>180°</span><span>270°</span><span>360°</span></div>
+        <p class="model-note" id="orbit-note">太陽を中心に、地球の方向を0°として測った角度です。</p>
+      </section>
+    </div>
+    <section class="panel sky-lab" aria-labelledby="positions-heading">
+      <div class="positions">
+        <h2 id="positions-heading">空ではどこに見える？</h2>
+        <p class="map-help">位置を選んで、太陽との並び方を調べよう。</p>
+        <div class="position-buttons" role="group" aria-label="代表的な位置">
+          <button type="button" data-position="inferior">内合</button>
+          <button type="button" data-position="eastern">東方最大離角</button>
+          <button type="button" data-position="superior">外合</button>
+          <button type="button" data-position="western">西方最大離角</button>
+        </div>
+      </div>
+      <div class="sky-reading"><span class="reading-label">地球から見た太陽との角度（離角）</span>
+        <div class="reading-line"><strong id="sky-name"></strong><span id="elongation"></span></div>
+        <p id="sky-description"></p>
+      </div>
+    </section>
+    <details class="model-details"><summary>模型のしくみと単位</summary>
+      <p>金星は太陽の光を反射し、いつも太陽を向いた半分が照らされています。そのうちどこまでが地球を向いているかで、形が変わります。同じ倍率なら、地球に近いほど大きく見えます。</p>
+      <p>軌道は同じ平面上の円とし、地球の位置を固定して金星との位置関係を表しています。軌道図の天体は見やすく拡大しました。観察像は明るい側を左右にそろえており、実際の空での傾きは時刻や場所で変わります。</p>
+      <p>距離の単位 au（天文単位）は、地球と太陽の平均距離にほぼ等しい長さです。見かけの直径は空での角度で表し、1″（角秒）は1度の3600分の1です。</p>
+      <p><a href="https://eco.mtk.nao.ac.jp/koyomi/topics/html/topics2007.html">国立天文台 暦計算室「金星の満ち欠けと等級」</a></p>
+    </details>
+    <div id="venus-announcement" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></div>
+  </main>
+  <a id="mobile-glance" class="mobile-glance" href="#observation" hidden>
+    <svg viewBox="-90 -90 180 180" width="58" height="58" aria-hidden="true"><use href="#disk-scale"/></svg>
+    <span><small>地球から見た金星</small><strong id="glance-phase"></strong></span>
+    <span class="back-to-view">観察像へ ↑</span>
+  </a>
+</body>
+</html>
