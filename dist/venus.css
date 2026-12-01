@@ -10,6 +10,17 @@
 .moon-return span { font-size: 21px; color: var(--gold); }
 .moon-return:hover, .model-details a:hover { text-decoration: underline; }
 .venus-page .page-heading { margin: 25px 0 20px; }
+.venus-heading-tools { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.venus-page .venus-video-link { display: inline-flex; align-items: center; justify-content: center; gap: 6px; margin-left: auto; color: var(--gold); border-color: #67563f; background: transparent; font-size: 14px; white-space: nowrap; }
+.venus-video-link .icon { width: 18px; height: 18px; }
+.venus-page .demo-text summary { color: var(--gold); }
+@media (max-width: 540px) {
+  .venus-page #demo-dialog { width: calc(100% - 12px); padding: 10px; }
+  .venus-heading-tools { gap: 0 4px; }
+  .venus-page .venus-heading-tools .curriculum { font-size: 12px; gap: 4px; }
+  .venus-page .venus-video-link { border: 0; padding: 0 2px; font-size: 12px; gap: 4px; }
+  .venus-video-link .icon { width: 16px; height: 16px; }
+}
 .venus-page .curriculum { display: flex; align-items: center; gap: 9px; color: #d9cbb6; font-size: 13px; font-weight: 650; }
 .curriculum span { color: #f2d1a0; border: 1px solid #66523c; border-radius: 5px; padding: 0 6px; }
 .curriculum b { font-weight: 400; color: #79737e; }
@@ -87,4 +98,38 @@
 }
 @media (max-width: 480px) {
   .position-buttons, .orbit-legend { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.venus-guided :is(.map-panel, .measurements, .compare), .venus-guided ~ :is(.sky-lab, .model-details) { display: none; }
+.venus-guide { display: flex; flex-direction: column; justify-content: center; gap: 15px; padding: clamp(20px, 2.5vw, 34px); border-color: #595046; }
+.venus-guide-progress { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 14px; font-weight: 700; color: var(--gold); }
+#venus-guide-count { color: var(--muted); font-variant-numeric: tabular-nums; }
+.venus-guide-body h2 { font-size: clamp(22px, 2.1vw, 30px); }
+.venus-guide-body p { margin-top: 7px; color: #d9d6d4; font-size: 16px; line-height: 1.65; }
+.venus-page #venus-guide-next { min-height: 48px; background: #edc78e; border-color: #f1d1a5; color: #332719; font-size: 16px; }
+.venus-page #venus-guide-next:hover { background: #f6d8ac; }
+.venus-page .venus-guide-link { min-height: 44px; padding: 4px 9px; background: transparent; border-color: transparent; color: #ead2b0; font-size: 14px; font-weight: 550; }
+.venus-guide .venus-guide-link { align-self: center; margin: -8px 0 -6px; }
+.venus-page .venus-guide-link:hover { color: #ffefd5; text-decoration: underline; }
+#venus-guide-restart { margin-top: 5px; }
+#venus-guide-pair { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 12px; }
+#venus-guide-pair span { display: flex; align-items: center; gap: 4px; color: #ddd5c9; font-size: 13px; }
+#venus-guide-pair svg { width: 44px; height: 44px; }
+#venus-guide-pair circle { fill: #171b25; stroke: #a29a8e; stroke-width: 3px; }
+#venus-guide-pair path { fill: #f6e6bf; }
+@media (max-width: 760px) {
+  .venus-guide { padding: 13px 15px; gap: 9px; }
+  .venus-guide-progress { font-size: 13px; }
+  .venus-guide-body h2 { font-size: 20px; }
+  .venus-guide-body p { margin-top: 3px; font-size: 14px; line-height: 1.55; }
+  .venus-guided .venus-field { height: clamp(125px, 36vw, 175px); }
+  .venus-guided .view-head { padding-block: 11px; }
+  .venus-guide .venus-guide-link { margin: -3px 0 -5px; }
+}
+@media (max-width: 480px) and (max-height: 740px) {
+  .venus-page .page-heading:has(+ .venus-guided) { margin: 6px 1px 9px; }
+  .page-heading:has(+ .venus-guided) h1 { margin-block: 2px; }
+  .page-heading:has(+ .venus-guided) > p, .venus-guided #lit-direction { display: none; }
+  .venus-guided { gap: 9px; }
+  .venus-guided .view-caption { padding-bottom: 9px; }
+  .venus-guide #venus-guide-pair { margin-top: 7px; }
 }

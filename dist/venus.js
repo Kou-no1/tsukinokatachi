@@ -9,6 +9,16 @@
   const maxViewDiameter = 156;
   const unitsPerArcsecond = maxViewDiameter / geometry.calculate(0).angularDiameterArcsec;
   const orbit = window.VenusOrbit.mount(get('venus-orbit'), (angle, committed) => show(angle, committed));
+  const workspace = document.querySelector('.venus-workspace');
+  const guide = get('venus-guide');
+  const next = get('venus-guide-next');
+  const steps = [
+    {title: '近い金星は、大きくて細い', hint: '同じ倍率のまま、地球から遠くなるとどう見えるかな？', action: '遠い金星にしてみる', target: positions.far},
+    {title: '小さくなって、丸みが出たね', hint: '地球に近い位置に戻して、光って見える部分と大きさをもう一度見よう。', action: '近い金星に戻す', target: positions.near},
+    {title: '同じ倍率でも、こんなにちがう', hint: '近い位置では大きくて細く、遠い位置では小さくて丸みがあったね。', action: '自分で金星を動かす'}
+  ];
+  let guideStep = 0;
+  let animation = null;
 
   function phaseName(state) {
     if (state.conjunction === 'inferior') return '暗い面を向けた金星';
@@ -84,11 +94,93 @@
   }
   range.addEventListener('input', () => show(range.valueAsNumber));
   range.addEventListener('change', () => show(range.valueAsNumber, true));
-  show(positions.near);
 
   // Keep the observation in sight while a student manipulates the orbit on a phone.
   const preview = get('mobile-glance');
-  new IntersectionObserver(([entry]) => {
-    preview.hidden = entry.isIntersecting || entry.boundingClientRect.bottom > 0;
-  }).observe(document.querySelector('.eyepiece'));
+  const eyepiece = document.querySelector('.eyepiece');
+  function updatePreview() {
+    preview.hidden = guideStep !== null || eyepiece.getBoundingClientRect().bottom > 0;
+  }
+  new IntersectionObserver(updatePreview).observe(eyepiece);
+
+  function renderGuide() {
+    const step = steps[guideStep];
+    get('venus-guide-title').textContent = step.title;
+    get('venus-guide-hint').textContent = step.hint;
+    get('venus-guide-count').textContent = (guideStep + 1) + ' / ' + steps.length;
+    next.textContent = step.action;
+    get('venus-guide-skip').hidden = guideStep === steps.length - 1;
+    get('venus-guide-pair').hidden = guideStep !== steps.length - 1;
+  }
+
+  function explore() {
+    cancelAnimationFrame(animation);
+    animation = null;
+    guideStep = null;
+    next.removeAttribute('aria-disabled');
+    workspace.classList.remove('venus-guided');
+    guide.hidden = true;
+    range.focus();
+    updatePreview();
+    get('venus-announcement').textContent = '自由に観察できます。金星の位置を変えてみましょう。';
+  }
+
+  function advance() {
+    if (guideStep === null || animation !== null) return;
+    const target = steps[guideStep].target;
+    if (target === undefined) {
+      explore();
+      return;
+    }
+    const startAngle = range.valueAsNumber;
+    const startTime = performance.now();
+
+    function arrive() {
+      show(target);
+      animation = null;
+      guideStep++;
+      renderGuide();
+      next.removeAttribute('aria-disabled');
+      get('venus-announcement').textContent = steps[guideStep].title + '。' + steps[guideStep].hint;
+    }
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      arrive();
+      return;
+    }
+    next.setAttribute('aria-disabled', 'true');
+    function draw(now) {
+      const progress = Math.min(1, (now - startTime) / 700);
+      if (progress >= 1) {
+        arrive();
+        return;
+      }
+      const eased = progress * progress * (3 - 2 * progress);
+      show(startAngle + (target - startAngle) * eased);
+      animation = requestAnimationFrame(draw);
+    }
+    animation = requestAnimationFrame(draw);
+  }
+
+  function restart() {
+    guideStep = 0;
+    workspace.classList.add('venus-guided');
+    guide.hidden = false;
+    show(positions.near);
+    renderGuide();
+    updatePreview();
+    get('observation').scrollIntoView({block: 'start'});
+    next.focus({preventScroll: true});
+    get('venus-announcement').textContent = steps[0].title + '。' + steps[0].hint;
+  }
+
+  for (const sample of get('venus-guide-pair').querySelectorAll('[data-sample]')) {
+    const state = geometry.calculate(positions[sample.dataset.sample]);
+    sample.querySelector('path').setAttribute('d', window.PhaseDisk.litPath(state.fraction));
+    sample.querySelector('g').setAttribute('transform', 'translate(100 100) scale(' + state.diameterRatio + ') translate(-100 -100)');
+  }
+  next.addEventListener('click', advance);
+  get('venus-guide-skip').addEventListener('click', explore);
+  get('venus-guide-restart').addEventListener('click', restart);
+  show(positions.near);
+  renderGuide();
 })();

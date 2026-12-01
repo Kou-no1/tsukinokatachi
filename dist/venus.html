@@ -12,6 +12,7 @@
   <script defer src="./venus-geometry.js"></script>
   <script defer src="./venus-orbit.js"></script>
   <script defer src="./venus.js"></script>
+  <script defer src="./demo-player.js"></script>
   <script defer src="./offline.js"></script>
 </head>
 <body class="venus-page">
@@ -23,11 +24,17 @@
   </header>
   <main>
     <div class="page-heading">
-      <p class="curriculum"><span>発展</span> 中学3年 理科 <b aria-hidden="true">/</b> 地球と宇宙</p>
+      <div class="venus-heading-tools">
+        <p class="curriculum"><span>発展</span> 中学3年 理科 <b aria-hidden="true">/</b> 地球と宇宙</p>
+        <button type="button" id="watch-demo" class="venus-video-link" aria-haspopup="dialog" aria-controls="demo-dialog">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4Z" fill="currentColor" stroke="none"/></svg>
+          使い方を動画で見る
+        </button>
+      </div>
       <h1>金星の満ち欠け</h1>
       <p>地球に近いときと遠いとき、金星の形と大きさはどう変わる？</p>
     </div>
-    <div class="venus-workspace">
+    <div class="venus-workspace venus-guided">
       <section id="observation" class="panel viewing" aria-labelledby="view-heading">
         <div class="view-head">
           <h2 id="view-heading">地球から見た金星</h2>
@@ -78,6 +85,19 @@
           </div>
         </div>
       </section>
+      <section class="panel venus-guide" id="venus-guide" aria-labelledby="venus-guide-title">
+        <div class="venus-guide-progress"><span>はじめての観察</span><span id="venus-guide-count">1 / 3</span></div>
+        <div class="venus-guide-body">
+          <h2 id="venus-guide-title">近い金星は、大きくて細い</h2>
+          <p id="venus-guide-hint">同じ倍率のまま、地球から遠くなるとどう見えるかな？</p>
+          <div id="venus-guide-pair" hidden>
+            <span><svg data-sample="near" viewBox="0 0 200 200" aria-hidden="true"><g><circle cx="100" cy="100" r="99"/><path/></g></svg>近い金星</span>
+            <span><svg data-sample="far" viewBox="0 0 200 200" aria-hidden="true"><g><circle cx="100" cy="100" r="99"/><path/></g></svg>遠い金星</span>
+          </div>
+        </div>
+        <button id="venus-guide-next" type="button">遠い金星にしてみる</button>
+        <button id="venus-guide-skip" class="venus-guide-link" type="button">ガイドをとばす</button>
+      </section>
       <section class="panel map-panel" aria-labelledby="map-heading">
         <h2 id="map-heading">太陽系を上から見る</h2>
         <p class="map-help">軌道上をタップするか、金星をつかんで動かそう。</p>
@@ -86,6 +106,7 @@
         <input id="venus-range" type="range" min="0" max="360" step="1" value="345" aria-describedby="orbit-note">
         <div class="axis-labels" aria-hidden="true"><span>0°</span><span>90°</span><span>180°</span><span>270°</span><span>360°</span></div>
         <p class="model-note" id="orbit-note">太陽を中心に、地球の方向を0°として測った角度です。</p>
+        <button id="venus-guide-restart" class="venus-guide-link" type="button">ガイドをもう一度</button>
       </section>
     </div>
     <section class="panel sky-lab" aria-labelledby="positions-heading">
@@ -117,5 +138,20 @@
     <span><small>地球から見た金星</small><strong id="glance-phase"></strong></span>
     <span class="back-to-view">観察像へ ↑</span>
   </a>
+  <dialog id="demo-dialog" aria-labelledby="demo-title">
+    <div class="demo-heading">
+      <h2 id="demo-title">動画で見る、金星の動かし方</h2>
+      <form method="dialog"><button class="demo-close" autofocus>閉じる</button></form>
+    </div>
+    <video id="demo-video" controls playsinline preload="none" aria-label="金星の操作実演、日本語字幕付き" src="./assets/venus-how-to.mp4"></video>
+    <details class="demo-text">
+      <summary>文字で手順を読む</summary>
+      <ol>
+        <li>最初は地球に近い金星。大きく、細く光る姿を見てから「遠い金星にしてみる」を押そう。</li>
+        <li>遠い金星は小さく、丸みのある形に見える。「近い金星に戻す」を押し、同じ倍率で見比べよう。</li>
+        <li>「自分で金星を動かす」を押して、「金星の位置」のつまみを動かそう。金星の形と大きさがどう変わるかな？</li>
+      </ol>
+    </details>
+  </dialog>
 </body>
 </html>

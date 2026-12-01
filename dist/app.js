@@ -274,18 +274,7 @@
   element("guide-next").addEventListener("click", advanceGuide);
   element("guide-skip").addEventListener("click", explore);
   element("restart-guide").addEventListener("click", restartGuide);
-  const demo = element("demo-dialog");
-  const video = element("demo-video");
-  element("watch-demo").addEventListener("click", () => {
-    finishGuideMotion();
-    demo.showModal();
-    video.play().catch(() => { /* 再生ボタンからも開始できる。 */ });
-  });
-  demo.addEventListener("close", () => {
-    video.pause();
-    if (video.readyState) video.currentTime = 0;
-    element("watch-demo").focus({preventScroll: true});
-  });
+  element("watch-demo").addEventListener("click", finishGuideMotion);
   element("enlarge").addEventListener("click", () => enlarge(!observatory.classList.contains("zoomed")));
   document.addEventListener("keydown", event => {
     if (event.key === "Escape" && observatory.classList.contains("zoomed")) enlarge(false);

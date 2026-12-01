@@ -3,6 +3,7 @@
 
   const scriptUrl = document.currentScript?.src || document.baseURI;
   const entries = ['index.html', 'venus.html'];
+  const offlineFiles = [...entries, 'assets/how-to.mp4', 'assets/venus-how-to.mp4'];
 
   function display(state) {
     const status = document.querySelector('[data-offline-status]');
@@ -29,10 +30,10 @@
       const timeout = setTimeout(() => finish('error'), 8000);
       channel.port1.onmessage = ({data}) => {
         if (data?.ready !== true) return finish('error');
-        // Older workers also answer "ready", but only have the Moon activity.
-        const savedEntries = data.entries;
-        const bothSaved = Array.isArray(savedEntries) && entries.every(name => savedEntries.includes(name));
-        finish(bothSaved ? 'ready' : 'update');
+        // Earlier releases could save both pages without saving the Venus video.
+        const saved = data.files;
+        const complete = Array.isArray(saved) && offlineFiles.every(name => saved.includes(name));
+        finish(complete ? 'ready' : 'update');
       };
       worker.postMessage({type: 'moon-offline-check'}, [channel.port2]);
     });
